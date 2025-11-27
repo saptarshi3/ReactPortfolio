@@ -4,10 +4,105 @@ import { storage } from "./storage";
 import { insertProjectSchema } from "@shared/schema";
 import { z } from "zod";
 
+// Resend email integration - from Replit Connector
+let connectionSettings: any;
+
+async function getResendClient() {
+  const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
+  const xReplitToken = process.env.REPL_IDENTITY 
+    ? 'repl ' + process.env.REPL_IDENTITY 
+    : process.env.WEB_REPL_RENEWAL 
+    ? 'depl ' + process.env.WEB_REPL_RENEWAL 
+    : null;
+
+  if (!xReplitToken) {
+    throw new Error('X_REPLIT_TOKEN not found for repl/depl');
+  }
+
+  connectionSettings = await fetch(
+    'https://' + hostname + '/api/v2/connection?include_secrets=true&connector_names=resend',
+    {
+      headers: {
+        'Accept': 'application/json',
+        'X_REPLIT_TOKEN': xReplitToken
+      }
+    }
+  ).then(res => res.json()).then(data => data.items?.[0]);
+
+  if (!connectionSettings || !connectionSettings.settings.api_key) {
+    throw new Error('Resend not connected');
+  }
+
+  const { Resend } = await import('resend');
+  return {
+    client: new Resend(connectionSettings.settings.api_key),
+    fromEmail: connectionSettings.settings.from_email
+  };
+}
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+  // Contact form endpoint
+  app.post("/api/contact", async (req, res) => {
+    try {
+      const { name, email, message } = req.body;
+
+      if (!name || !email || !message) {
+        return res.status(400).json({ error: "Missing required fields" });
+      }
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return res.status(400).json({ error: "Invalid email address" });
+      }
+
+      const { client, fromEmail } = await getResendClient();
+
+      await client.emails.send({
+        from: fromEmail,
+        to: "saptarshikundu044@gmail.com",
+        replyTo: email,
+        subject: `New Portfolio Contact: ${name}`,
+        html: `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+            <h2 style="color: #8400ff;">New Message from Your Portfolio</h2>
+            <div style="background: #f5f5f5; padding: 20px; border-radius: 8px;">
+              <p><strong>Name:</strong> ${name}</p>
+              <p><strong>Email:</strong> <a href="mailto:${email}">${email}</a></p>
+              <p><strong>Message:</strong></p>
+              <p style="white-space: pre-wrap; word-break: break-word;">${message}</p>
+            </div>
+            <p style="color: #666; font-size: 12px; margin-top: 20px;">
+              Sent from your portfolio contact form
+            </p>
+          </div>
+        `
+      });
+
+      await client.emails.send({
+        from: fromEmail,
+        to: email,
+        subject: "Thanks for reaching out!",
+        html: `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+            <h2 style="color: #8400ff;">Thanks for contacting me, ${name}!</h2>
+            <p>I've received your message and will get back to you as soon as possible.</p>
+            <p style="margin-top: 30px; color: #666;">
+              Best regards,<br>
+              Saptarshi Kundu
+            </p>
+          </div>
+        `
+      });
+
+      res.json({ success: true, message: "Email sent successfully" });
+    } catch (error) {
+      console.error("Contact form error:", error);
+      res.status(500).json({ error: "Failed to send message" });
+    }
+  });
+
   // Get all projects
   app.get("/api/projects", async (req, res) => {
     try {

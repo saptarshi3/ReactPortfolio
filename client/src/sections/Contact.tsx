@@ -22,15 +22,13 @@ export default function Contact() {
     setIsLoading(true);
     
     try {
-      const response = await fetch('https://api.web3forms.com/submit', {
+      const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          access_key: 'a8ff7b66-82fb-4202-8234-9bb8eb2ceaa9',
           name: formData.name,
           email: formData.email,
-          message: formData.message,
-          from_name: 'Portfolio Contact Form'
+          message: formData.message
         })
       });
 
@@ -38,7 +36,8 @@ export default function Contact() {
         toast.success('Message sent successfully! I\'ll get back to you soon.');
         setFormData({ name: '', email: '', message: '' });
       } else {
-        toast.error('Failed to send message. Please try again.');
+        const errorData = await response.json();
+        toast.error(errorData.error || 'Failed to send message. Please try again.');
       }
     } catch (error) {
       toast.error('Error sending message. Please try again.');
