@@ -1,0 +1,78 @@
+Update my portfolio project by replacing the existing Projects / cardData section with clean, professional cards that describe REAL projects I have worked on. Use the following structure for each card:
+
+- title
+- one-line summary (strong, concise, outcome-focused)
+- label (Prototype, Hackathon, Case Study)
+- color (use my current color scheme)
+
+Use these EXACT projects and summaries:
+
+1. Drug Inventory & Supply Chain Tracker  
+   "Tracks real-time drug batches, inventory levels, and logistics for pharmacies."  
+   Label: Hackathon • Prototype
+
+2. E-Marketplace & Produce Traceability Platform  
+   "Connects small farmers directly to buyers with transparent produce traceability."  
+   Label: Agritech • Case Study
+
+3. AI Mental Health Therapy Bot  
+   "Emotion-aware chatbot offering guided therapy-style conversations."  
+   Label: AI • Prototype
+
+4. Travel Package Aggregator (Kolkata / Bankura)  
+   "Curates budget-friendly trips from small tour providers across West Bengal."  
+   Label: Travel • Prototype
+
+Remove the following projects completely:  
+- Mini Operating System Project  
+- Photography + Portfolio Experiments
+
+After updating the Projects section, add the following functionality to the portfolio:
+
+### CONTACT FORM + SUPABASE
+- Implement a contact form that collects: name, email, message.
+- On submit, insert the data into a Supabase table named `contact_messages`.
+- Use Supabase client with env variables:
+  VITE_SUPABASE_URL  
+  VITE_SUPABASE_ANON_KEY
+- No backend server required; handle Supabase insert directly from the frontend.
+- Show loading, success, and error states.
+
+The Supabase schema should match:
+id (bigserial)  
+name (text)  
+email (text)  
+message (text)  
+created_at (timestamptz default now())
+
+### SOCIAL LINKS
+Add functional buttons/links for:
+- Instagram
+- LinkedIn
+- GitHub
+
+Use external link icons and include hover animations matching the theme.
+
+### DEPLOYMENT (VERCEL)
+Modify the project structure so that:
+- The portfolio frontend builds cleanly with Vite.
+- The output works seamlessly on Vercel (no backend, static SPA).
+- Include the correct vercel.json if needed for SPA routing:
+{
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/" }
+  ]
+}
+
+Make sure:
+- All environment variables use VITE_ prefix.
+- The build command and output directory match Vercel requirements.
+
+Your output should only include:
+- Updated cardData or component code for the Projects section.
+- Contact form component integrated with Supabase.
+- Social links section.
+- Any necessary Vite or Vercel configuration changes.
+
+Do NOT include backend code, Express, Drizzle, or anything server-side.
+Use only client-side React + Supabase + Vite.

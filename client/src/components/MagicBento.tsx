@@ -1,7 +1,6 @@
 // @ts-nocheck
 import { useRef, useEffect, useCallback, useState } from 'react';
 import { gsap } from 'gsap';
-import { useQuery } from '@tanstack/react-query';
 import '../styles/MagicBento.css';
 
 const DEFAULT_PARTICLE_COUNT = 12;
@@ -9,42 +8,48 @@ const DEFAULT_SPOTLIGHT_RADIUS = 300;
 const DEFAULT_GLOW_COLOR = '132, 0, 255';
 const MOBILE_BREAKPOINT = 768;
 
-const defaultCardData = [
+const cardData = [
   {
+    id: 1,
     color: '#060010',
-    title: 'Analytics',
-    description: 'Track user behavior',
-    label: 'Insights'
+    title: 'Drug Inventory & Supply Chain Tracker',
+    description: 'Tracks real-time drug batches, inventory levels, and logistics for pharmacies.',
+    label: 'Hackathon'
   },
   {
+    id: 2,
     color: '#060010',
-    title: 'Dashboard',
-    description: 'Centralized data view',
-    label: 'Overview'
+    title: 'E-Marketplace & Produce Traceability Platform',
+    description: 'Connects small farmers directly to buyers with transparent produce traceability.',
+    label: 'Agritech'
   },
   {
+    id: 3,
     color: '#060010',
-    title: 'Collaboration',
-    description: 'Work together seamlessly',
-    label: 'Teamwork'
+    title: 'AI Mental Health Therapy Bot',
+    description: 'Emotion-aware chatbot offering guided therapy-style conversations.',
+    label: 'AI'
   },
   {
+    id: 4,
     color: '#060010',
-    title: 'Automation',
-    description: 'Streamline workflows',
-    label: 'Efficiency'
+    title: 'Travel Package Aggregator',
+    description: 'Curates budget-friendly trips from small tour providers across West Bengal.',
+    label: 'Travel'
   },
   {
+    id: 5,
     color: '#060010',
-    title: 'Integration',
-    description: 'Connect favorite tools',
-    label: 'Connectivity'
+    title: 'Portfolio & Design System',
+    description: 'Dark neon portfolio with glassmorphism and interactive components.',
+    label: 'Design'
   },
   {
+    id: 6,
     color: '#060010',
-    title: 'Security',
-    description: 'Enterprise-grade protection',
-    label: 'Protection'
+    title: 'Full-Stack Web Development',
+    description: 'React, Node.js, PostgreSQL, and modern web technologies.',
+    label: 'Web Dev'
   }
 ];
 
@@ -489,25 +494,6 @@ const MagicBento = ({
   const isMobile = useMobileDetection();
   const shouldDisableAnimations = disableAnimations || isMobile;
 
-  const { data: projects, isLoading } = useQuery({
-    queryKey: ['projects'],
-    queryFn: async () => {
-      const res = await fetch('/api/projects');
-      if (!res.ok) throw new Error('Failed to fetch projects');
-      return res.json();
-    }
-  });
-
-  const cardData = projects && projects.length > 0 ? projects : defaultCardData;
-
-  if (isLoading) {
-    return (
-      <div className="flex justify-center items-center py-20">
-        <div className="text-purple-400 text-lg">Loading projects...</div>
-      </div>
-    );
-  }
-
   return (
     <>
       {enableSpotlight && (
@@ -536,7 +522,7 @@ const MagicBento = ({
           if (enableStars) {
             return (
               <ParticleCard
-                key={card.id || index}
+                key={index}
                 {...cardProps}
                 disableAnimations={shouldDisableAnimations}
                 particleCount={particleCount}
@@ -558,7 +544,7 @@ const MagicBento = ({
 
           return (
             <div
-              key={card.id || index}
+              key={index}
               {...cardProps}
             >
               <div className="magic-bento-card__header">
