@@ -1,0 +1,137 @@
+Here’s the **exact prompt** you can paste into Replit / Cursor / VS Code AI to get the behaviour you described.
+
+---
+
+### ✅ Prompt
+
+> I have a Projects section implemented as a glowing bento grid using a `MagicBento` component and a `ParticleCard` wrapper. Each project is currently just a static card with title, label and short description.
+> I want you to upgrade this so the section feels alive and interactive:
+>
+> ---
+>
+> ### 1. Card data
+>
+> First, ensure my `cardData` array contains richer info per project:
+>
+> * `title` – project name
+> * `label` – category (Hackathon, Agritech, AI, Travel, etc.)
+> * `description` – the short one-liner I already use on the card
+> * `role` – my role on the project (e.g. “Full-stack developer”)
+> * `tech` – array of strings (e.g. `['React', 'Node.js', 'PostgreSQL']`)
+> * `highlights` – array of 2–4 bullet points describing what I actually built
+>
+> Use these projects and keep their one-liners:
+>
+> 1. **Drug Inventory & Supply Chain Tracker**
+>    Description: “Tracks real-time drug batches, inventory levels, and logistics for pharmacies.”
+>    Label: `Hackathon`
+>
+> 2. **E-Marketplace & Produce Traceability Platform**
+>    Description: “Connects small farmers directly to buyers with transparent produce traceability.”
+>    Label: `Agritech`
+>
+> 3. **AI Mental Health Therapy Bot**
+>    Description: “Emotion-aware chatbot offering guided therapy-style conversations.”
+>    Label: `AI`
+>
+> 4. **Travel Package Aggregator (Kolkata / Bankura)**
+>    Description: “Curates budget-friendly trips from small tour providers across West Bengal.”
+>    Label: `Travel`
+>
+> 5. **Portfolio & Design System**
+>    Description: “Dark neon portfolio with glassmorphism and interactive motion components.”
+>    Label: `Design`
+>
+> 6. **Full-Stack Web Experiments**
+>    Description: “React, Node.js, PostgreSQL, and modern web technologies.”
+>    Label: `Web Dev`
+>
+> You can invent reasonable `role`, `tech` and `highlights` for each, but keep them realistic for a B.Tech IT student portfolio.
+>
+> ---
+>
+> ### 2. Idle / default card animations
+>
+> When the cards are in their normal grid form, I do **not** want huge empty dark rectangles.
+> Add a subtle “alive” feel to each card:
+>
+> * Add a very soft animated radial gradient or glow in the background of each card (`MagicBento.css`), something like a slow moving highlight based on CSS keyframes.
+> * On hover:
+>
+>   * Slight scale up (e.g. 1.03)
+>   * Slight elevation (translateY(-4px))
+>   * A bit stronger border glow using the existing glow system
+> * Keep animations smooth (ease-out) and subtle so it still looks clean and “sexy”, not cartoonish.
+>
+> Implement this in CSS (e.g. `.magic-bento-card__ambient` with keyframes) and integrate it into the JSX so each card has that ambient layer.
+>
+> ---
+>
+> ### 3. Click to expand: big animated detail card
+>
+> I want the following behaviour:
+>
+> * Clicking **any** project card should open a **large detail view** (like a modal or overlay) centered on the screen.
+> * The rest of the page should dim slightly (backdrop blur or dark overlay).
+> * The selected project’s details should appear in a bigger card with:
+>
+>   * title
+>   * label
+>   * full description
+>   * my role
+>   * tech stack badges (`tech` array)
+>   * bullet list of `highlights`
+>   * optional “Close” button (top-right) and clicking outside the card also closes it.
+>
+> **Use `framer-motion`** (already installed) with `AnimatePresence` for this:
+>
+> * Fade in + slight scale-up for the overlay and detail card when opening.
+> * Reverse the animation when closing.
+> * Lock scroll while the modal is open (no body scrolling).
+>
+> Implementation details:
+>
+> * In `MagicBento`, add state like `const [activeCard, setActiveCard] = useState<CardType | null>(null);`
+> * Pass a click handler into each `ParticleCard` that sets `activeCard` to that card’s data.
+> * Render the overlay + large detail card **once** at the bottom of `MagicBento` using `AnimatePresence` and `motion.div`, driven by `activeCard`.
+> * Do not break the existing glow / spotlight / particle behaviour; just extend it.
+>
+> ---
+>
+> ### 4. Integrating with existing ParticleCard
+>
+> I already have a `ParticleCard` component wrapping each card with GSAP-based particle effects and tilting.
+> Extend it so:
+>
+> * It accepts an optional `onClick` prop that is called whenever the card is clicked.
+> * The existing ripple/click visual effect still works.
+> * The root `<div>` in `ParticleCard` should set `cursor: pointer` when `onClick` is provided.
+>
+> Make sure nothing in the current hover / magnetism logic is broken.
+>
+> ---
+>
+> ### 5. Styling and layout constraints
+>
+> * Keep my overall dark neon / purple theme intact.
+> * Don’t change the grid layout breakpoints, just improve what happens **inside** the cards and when they are clicked.
+> * Ensure this works nicely on mobile:
+>
+>   * On mobile, the expanded card should be full-screen width with vertical scrolling inside the modal if content is tall.
+>
+> ---
+>
+> Finally:
+>
+> * Show me the updated `cardData`, the modified `MagicBento` component, any changes to `ParticleCard`, and the relevant CSS changes in `MagicBento.css`.
+> * Keep the code clean and strongly typed if the file is using TypeScript.
+>
+> Do not remove any existing features like the global spotlight, border glow, or particles; just build on top of them.
+
+---
+
+Copy-paste that straight into your AI code assistant. It has all the constraints and behaviour spelled out, so it should generate exactly what you want:
+
+* animated idle cards
+* click-to-expand animated project details
+* no more dead empty boxes.

@@ -18,6 +18,27 @@
   font-size: clamp(1rem, 0.9rem + 0.5vw, 1.5rem);
 }
 
+/* Idle animation keyframes */
+@keyframes ambient-glow {
+  0%, 100% {
+    background-position: 0% 50%;
+    opacity: 0.3;
+  }
+  50% {
+    background-position: 100% 50%;
+    opacity: 0.5;
+  }
+}
+
+@keyframes subtle-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
 .magic-bento-card {
   display: flex;
   flex-direction: column;
@@ -33,7 +54,9 @@
   background: var(--background-dark);
   font-weight: 300;
   overflow: hidden;
-  transition: all 0.3s ease;
+  transition: all 0.3s ease-out;
+  animation: subtle-float 3s ease-in-out infinite;
+  cursor: pointer;
 
   --glow-x: 50%;
   --glow-y: 50%;
@@ -41,9 +64,35 @@
   --glow-radius: 200px;
 }
 
+/* Idle ambient glow background */
+.magic-bento-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 30%,
+    rgba(132, 0, 255, 0.08) 0%,
+    rgba(132, 0, 255, 0.04) 25%,
+    transparent 70%
+  );
+  animation: ambient-glow 4s ease-in-out infinite;
+  background-size: 200% 200%;
+  pointer-events: none;
+  z-index: 0;
+  border-radius: inherit;
+}
+
+.magic-bento-card > * {
+  position: relative;
+  z-index: 1;
+}
+
 .magic-bento-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 
+    0 12px 40px rgba(0, 0, 0, 0.3),
+    0 0 40px rgba(132, 0, 255, 0.15);
+  border-color: rgba(132, 0, 255, 0.4);
 }
 
 .magic-bento-card__header,
@@ -63,7 +112,16 @@
 }
 
 .magic-bento-card__label {
-  font-size: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: rgba(132, 0, 255, 0.15);
+  color: #c084fc;
+  padding: 0.5em 1em;
+  border-radius: 6px;
+  border: 1px solid rgba(132, 0, 255, 0.3);
+  width: fit-content;
 }
 
 .magic-bento-card__title,
@@ -73,15 +131,17 @@
 }
 
 .magic-bento-card__title {
-  font-weight: 400;
+  font-weight: 500;
   font-size: 16px;
-  margin: 0 0 0.25em;
+  margin: 0.75em 0 0.25em;
+  color: #ffffff;
 }
 
 .magic-bento-card__description {
-  font-size: 12px;
-  line-height: 1.2;
-  opacity: 0.9;
+  font-size: 13px;
+  line-height: 1.4;
+  opacity: 0.85;
+  color: #d0d0d0;
 }
 
 .magic-bento-card--text-autohide .magic-bento-card__title,

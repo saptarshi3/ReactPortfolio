@@ -1,6 +1,8 @@
 // @ts-nocheck
 import { useRef, useEffect, useCallback, useState } from 'react';
 import { gsap } from 'gsap';
+import { motion, AnimatePresence } from 'motion/react';
+import { X } from 'lucide-react';
 import '../styles/MagicBento.css';
 
 const DEFAULT_PARTICLE_COUNT = 12;
@@ -8,48 +10,107 @@ const DEFAULT_SPOTLIGHT_RADIUS = 300;
 const DEFAULT_GLOW_COLOR = '132, 0, 255';
 const MOBILE_BREAKPOINT = 768;
 
-const cardData = [
+interface CardData {
+  id: number;
+  color: string;
+  title: string;
+  description: string;
+  label: string;
+  role: string;
+  tech: string[];
+  highlights: string[];
+}
+
+const cardData: CardData[] = [
   {
     id: 1,
     color: '#060010',
     title: 'Drug Inventory & Supply Chain Tracker',
     description: 'Tracks real-time drug batches, inventory levels, and logistics for pharmacies.',
-    label: 'Hackathon'
+    label: 'Hackathon',
+    role: 'Full-Stack Developer',
+    tech: ['React', 'Node.js', 'PostgreSQL', 'Real-time APIs'],
+    highlights: [
+      'Built real-time batch tracking system with live inventory updates',
+      'Implemented secure authentication and role-based access control',
+      'Designed responsive dashboard for pharmacy staff and logistics managers',
+      'Integrated logistics APIs for warehouse management'
+    ]
   },
   {
     id: 2,
     color: '#060010',
     title: 'E-Marketplace & Produce Traceability Platform',
     description: 'Connects small farmers directly to buyers with transparent produce traceability.',
-    label: 'Agritech'
+    label: 'Agritech',
+    role: 'Full-Stack Developer & Product Designer',
+    tech: ['React', 'Node.js', 'PostgreSQL', 'QR Codes', 'Maps API'],
+    highlights: [
+      'Developed farmer-to-buyer marketplace connecting rural producers to urban consumers',
+      'Implemented QR-based traceability system for produce tracking',
+      'Built geolocation features to show farm origins and delivery routes',
+      'Created admin dashboard for farmer onboarding and inventory management'
+    ]
   },
   {
     id: 3,
     color: '#060010',
     title: 'AI Mental Health Therapy Bot',
     description: 'Emotion-aware chatbot offering guided therapy-style conversations.',
-    label: 'AI'
+    label: 'AI',
+    role: 'AI/ML Engineer & Frontend Developer',
+    tech: ['React', 'Python', 'NLP', 'TensorFlow', 'WebSockets'],
+    highlights: [
+      'Trained emotion detection model using NLP and sentiment analysis',
+      'Built conversational AI with context-aware therapeutic responses',
+      'Implemented real-time chat interface with WebSocket connections',
+      'Designed privacy-first architecture for sensitive user conversations'
+    ]
   },
   {
     id: 4,
     color: '#060010',
     title: 'Travel Package Aggregator',
     description: 'Curates budget-friendly trips from small tour providers across West Bengal.',
-    label: 'Travel'
+    label: 'Travel',
+    role: 'Full-Stack Developer',
+    tech: ['React', 'Node.js', 'MongoDB', 'Google Maps', 'Stripe'],
+    highlights: [
+      'Aggregated 100+ local tour packages from West Bengal providers',
+      'Built advanced filtering and sorting for budget, duration, and activities',
+      'Integrated Stripe payment gateway for secure bookings',
+      'Created comparison tools to help travelers find best deals'
+    ]
   },
   {
     id: 5,
     color: '#060010',
     title: 'Portfolio & Design System',
-    description: 'Dark neon portfolio with glassmorphism and interactive components.',
-    label: 'Design'
+    description: 'Dark neon portfolio with glassmorphism and interactive motion components.',
+    label: 'Design',
+    role: 'Full-Stack Developer & UI/UX Designer',
+    tech: ['React', 'Framer Motion', 'GSAP', 'Tailwind CSS', 'Three.js'],
+    highlights: [
+      'Designed and built custom interactive component system',
+      'Implemented shader-based animated backgrounds with Three.js',
+      'Created smooth scroll animations and glassmorphism effects',
+      'Optimized performance with React hooks and lazy loading'
+    ]
   },
   {
     id: 6,
     color: '#060010',
     title: 'Full-Stack Web Development',
     description: 'React, Node.js, PostgreSQL, and modern web technologies.',
-    label: 'Web Dev'
+    label: 'Web Dev',
+    role: 'Full-Stack Developer',
+    tech: ['React', 'Node.js', 'PostgreSQL', 'Express', 'TypeScript'],
+    highlights: [
+      'Built production-ready full-stack applications',
+      'Implemented RESTful APIs with proper authentication and validation',
+      'Designed scalable database schemas and optimized queries',
+      'Deployed applications to cloud platforms with CI/CD pipelines'
+    ]
   }
 ];
 
@@ -96,7 +157,8 @@ const ParticleCard = ({
   glowColor = DEFAULT_GLOW_COLOR,
   enableTilt = true,
   clickEffect = false,
-  enableMagnetism = false
+  enableMagnetism = false,
+  onClick
 }) => {
   const cardRef = useRef(null);
   const particlesRef = useRef([]);
@@ -254,6 +316,10 @@ const ParticleCard = ({
     };
 
     const handleClick = e => {
+      if (onClick) {
+        onClick(e);
+      }
+
       if (!clickEffect) return;
 
       const rect = element.getBoundingClientRect();
@@ -311,13 +377,13 @@ const ParticleCard = ({
       element.removeEventListener('click', handleClick);
       clearAllParticles();
     };
-  }, [animateParticles, clearAllParticles, disableAnimations, enableTilt, enableMagnetism, clickEffect, glowColor]);
+  }, [animateParticles, clearAllParticles, disableAnimations, enableTilt, enableMagnetism, clickEffect, glowColor, onClick]);
 
   return (
     <div
       ref={cardRef}
       className={`${className} particle-container`}
-      style={{ ...style, position: 'relative', overflow: 'hidden' }}
+      style={{ ...style, position: 'relative', overflow: 'hidden', cursor: onClick ? 'pointer' : 'default' }}
     >
       {children}
     </div>
@@ -332,7 +398,6 @@ const GlobalSpotlight = ({
   glowColor = DEFAULT_GLOW_COLOR
 }) => {
   const spotlightRef = useRef(null);
-  const isInsideSection = useRef(false);
 
   useEffect(() => {
     if (disableAnimations || !gridRef?.current || !enabled) return;
@@ -369,7 +434,6 @@ const GlobalSpotlight = ({
       const mouseInside =
         rect && e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
 
-      isInsideSection.current = mouseInside || false;
       const cards = gridRef.current.querySelectorAll('.magic-bento-card');
 
       if (!mouseInside) {
@@ -430,7 +494,6 @@ const GlobalSpotlight = ({
     };
 
     const handleMouseLeave = () => {
-      isInsideSection.current = false;
       gridRef.current?.querySelectorAll('.magic-bento-card').forEach(card => {
         card.style.setProperty('--glow-intensity', '0');
       });
@@ -477,6 +540,87 @@ const useMobileDetection = () => {
   return isMobile;
 };
 
+const DetailModal = ({ card, onClose }: { card: CardData; onClose: () => void }) => {
+  useEffect(() => {
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, []);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      onClick={onClose}
+      className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+    >
+      <motion.div
+        initial={{ scale: 0.9, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        exit={{ scale: 0.9, opacity: 0 }}
+        transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+        onClick={e => e.stopPropagation()}
+        className="glass-card max-w-2xl w-full max-h-[90vh] overflow-y-auto relative"
+      >
+        <button
+          onClick={onClose}
+          className="absolute top-6 right-6 z-10 p-2 hover:bg-purple-900/30 rounded-full transition-colors"
+          data-testid="button-close-modal"
+        >
+          <X size={24} className="text-gray-300" />
+        </button>
+
+        <div className="p-8 space-y-6">
+          <div className="space-y-3">
+            <div className="inline-block">
+              <span className="text-xs font-semibold uppercase tracking-widest bg-purple-500/20 text-purple-300 px-4 py-1 rounded-full border border-purple-500/30">
+                {card.label}
+              </span>
+            </div>
+            <h1 className="text-3xl md:text-4xl font-bold text-white">{card.title}</h1>
+            <p className="text-lg text-gray-300">{card.description}</p>
+          </div>
+
+          <div className="border-t border-purple-900/20 pt-6 space-y-4">
+            <div>
+              <h3 className="text-sm font-semibold text-purple-300 uppercase tracking-wider mb-2">My Role</h3>
+              <p className="text-gray-300">{card.role}</p>
+            </div>
+
+            <div>
+              <h3 className="text-sm font-semibold text-purple-300 uppercase tracking-wider mb-3">Tech Stack</h3>
+              <div className="flex flex-wrap gap-2">
+                {card.tech.map((tech, i) => (
+                  <span
+                    key={i}
+                    className="px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/30 text-sm text-purple-300"
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <h3 className="text-sm font-semibold text-purple-300 uppercase tracking-wider mb-3">Highlights</h3>
+              <ul className="space-y-2">
+                {card.highlights.map((highlight, i) => (
+                  <li key={i} className="flex gap-3 text-gray-300">
+                    <span className="text-purple-400 flex-shrink-0">→</span>
+                    <span>{highlight}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+};
+
 const MagicBento = ({
   textAutoHide = true,
   enableStars = true,
@@ -491,6 +635,7 @@ const MagicBento = ({
   enableMagnetism = true
 }) => {
   const gridRef = useRef(null);
+  const [activeCard, setActiveCard] = useState<CardData | null>(null);
   const isMobile = useMobileDetection();
   const shouldDisableAnimations = disableAnimations || isMobile;
 
@@ -530,6 +675,7 @@ const MagicBento = ({
                 enableTilt={enableTilt}
                 clickEffect={clickEffect}
                 enableMagnetism={enableMagnetism}
+                onClick={() => setActiveCard(card)}
               >
                 <div className="magic-bento-card__header">
                   <div className="magic-bento-card__label">{card.label}</div>
@@ -546,6 +692,7 @@ const MagicBento = ({
             <div
               key={index}
               {...cardProps}
+              onClick={() => setActiveCard(card)}
             >
               <div className="magic-bento-card__header">
                 <div className="magic-bento-card__label">{card.label}</div>
@@ -558,6 +705,10 @@ const MagicBento = ({
           );
         })}
       </BentoCardGrid>
+
+      <AnimatePresence>
+        {activeCard && <DetailModal card={activeCard} onClose={() => setActiveCard(null)} />}
+      </AnimatePresence>
     </>
   );
 };
