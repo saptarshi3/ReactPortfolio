@@ -1,19 +1,16 @@
 import { motion } from 'motion/react';
-import FloatingLines from '../components/FloatingLines';
 import DecryptedText from '../components/DecryptedText';
 
 export default function Hero() {
   return (
     <section id="hero" className="relative w-full h-screen flex items-center justify-center overflow-hidden">
-      {/* Background */}
+      {/* Animated Gradient Background */}
       <div className="absolute inset-0 z-0">
-        <FloatingLines 
-          linesGradient={['#8400ff', '#ff0099', '#00ccff']} 
-          animationSpeed={0.5}
-          topWavePosition={{ x: 10.0, y: 0.5, rotate: -0.4 }}
-          middleWavePosition={{ x: 5.0, y: 0.0, rotate: 0.2 }}
-          bottomWavePosition={{ x: 2.0, y: -0.7, rotate: -1 }}
-        />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#020010] via-[#1a0033] to-[#020010] animate-gradient-shift"></div>
+        <div className="absolute inset-0 opacity-30">
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-purple-900 via-transparent to-transparent"></div>
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,_var(--tw-gradient-stops))] from-blue-900 via-transparent to-transparent"></div>
+        </div>
       </div>
 
       {/* Content */}
@@ -58,6 +55,17 @@ export default function Hero() {
           </a>
         </div>
       </motion.div>
+
+      <style>{`
+        @keyframes gradient-shift {
+          0%, 100% { background-position: 0% 50%; }
+          50% { background-position: 100% 50%; }
+        }
+        .animate-gradient-shift {
+          background-size: 200% 200%;
+          animation: gradient-shift 15s ease infinite;
+        }
+      `}</style>
     </section>
   );
 }
